@@ -126,7 +126,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun cancelButtonClick() {
-        // TODO: Cancel timer
+        timerJob?.cancel()
+        timeLeftTextView.visibility = View.INVISIBLE
+        timeRemainingProgressBar.visibility = View.INVISIBLE
+        timerCompleted()
     }
 
     override fun onDestroy() {
