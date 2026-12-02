@@ -10,6 +10,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkRequest
+import androidx.work.workDataOf
 import kotlinx.coroutines.*
 import java.text.DecimalFormat
 
@@ -147,6 +151,19 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         timerJob?.cancel()
+    }
+
+    override fun onStop() {
+        super.onStop()
+
+        // Start the Worker if the timer is running
+        if (timerModel.isRunning) {
+            val timerWorkRequest: WorkRequest = OneTimeWorkRequestBuilder<TimerWorker>()
+                .setInputData(workDataOf(
+                    KEY_MILLISECONDS_REMAINING to timerModel.remainingMilliseconds
+                )).build()
+            WorkManager.getInstance(applicationContext).enqueue(timerWorkRequest)
+        }
     }
 
     private fun timerCompleted() {
