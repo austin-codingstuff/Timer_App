@@ -122,7 +122,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun pauseButtonClick() {
-        // TODO: Pause and resume timer
+        if (timerModel.isRunning) {
+            // Pause and change to resume button
+            timerModel.pause()
+            timerJob?.cancel()
+            pauseButton.setText(R.string.resume)
+        } else {
+            // Resume and change to pause button
+            timerModel.resume()
+            timerJob = CoroutineScope(Dispatchers.Main).launch {
+                updateTimer()
+            }
+            pauseButton.setText(R.string.pause)
+        }
     }
 
     private fun cancelButtonClick() {
